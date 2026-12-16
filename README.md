@@ -26,7 +26,7 @@ The floor is painted at a third of its size and scaled up. At full size it used 
 ## Unrated clusters
 Clusters with `play:'none'` have no playfulness dot on the Miro board yet. They float at z 200 (`UNSET`) with a white floor dot. Give one a colour by changing it to `red`, `orange` or `yellow`.
 
-A `z` on a cluster is a height set by hand with the height tool, and it wins over the colour. FRICTION has `z:549`.
+A `z` on a cluster is a height set by hand with the height tool, and it wins over the colour. FRICTION has `z:549` and מוצרים שמקשרים בין אנשים has `z:1339`.
 
 ## Tuned values (in `index.html`)
 - Cluster heights (`PLAY`): yellow 70, orange 380, red 700. Before these were 120 / 330 / 560.

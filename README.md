@@ -14,7 +14,7 @@ Live: https://lukori.github.io/territories/
 - The 2D button gives the flat top view, like Miro. The 3D button goes back to the angled view.
 - The page opens in the flat 2D view.
 - Tap a card to enlarge it and open its link. Tap a sticky to edit it. The note button (N) adds a free note.
-- The height tool (↕, key Z) moves things on the playfulness axis. Tap an item to pick only it, or a sticky to pick its whole cluster. Then drag up or down, use the slider, or press the ↑ ↓ keys. "איפוס" puts it back.
+- The height tool (↕, key Z) moves things on the playfulness axis. Tap anything in a territory to pick all of it: a territory always moves as one group. Then drag up or down, use the slider, or press the ↑ ↓ keys. "איפוס" puts it back.
 
 Edits, notes and heights are saved in the artifact's database on claude.ai. On GitHub Pages they stay in each visitor's browser.
 

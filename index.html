@@ -29,7 +29,7 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .p{position:absolute;left:0;top:0;transform-style:preserve-3d}
 
 /* floor */
-#floor{width:5400px;height:4600px;margin:-2900px 0 0 -2300px;
+#floor{width:5400px;height:4800px;margin:-3100px 0 0 -2300px;
   background-color:var(--board);
   background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);
   background-size:28px 28px;border-radius:24px;
@@ -62,7 +62,13 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .cluster::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:30px;border-left:3px dashed rgba(28,29,34,.45)}
 .sticky{flex:0 0 auto;background:var(--sticky);padding:16px 18px;min-width:120px;max-width:200px;text-align:center;font:500 22px/1.25 var(--f-he);box-shadow:0 8px 14px -8px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
 .pink .sticky{background:var(--sticky-pink)}
-.fun.he{font:500 26px/1.4 var(--f-he)}
+.fun.he{font:500 22px/1.5 var(--f-he);white-space:pre;text-align:right}
+.pin{position:absolute;transform-style:preserve-3d}
+.cluster .pin>.item{width:100%;box-sizing:border-box}
+.pin>.card img{aspect-ratio:1.45;object-fit:cover}
+.pin>.card h3{font-size:12.5px}.pin>.card p{font-size:10.5px}.pin>.card .meta{padding:8px 10px 10px}
+.pin>.sticky{width:100%;min-height:100%;min-width:0;max-width:none;box-sizing:border-box;padding:8px 6px;display:grid;place-content:center;font-size:var(--fs)}
+.pin>.fun{padding:0}
 .sticky.lat{font-family:var(--f-lat);font-weight:600}
 .sticky{cursor:text;white-space:pre-line}
 .fnote .sticky{cursor:grab;min-width:150px;transform:rotate(1deg)}
@@ -118,12 +124,9 @@ button.t svg{width:20px;height:20px;flex:none}
 #panel .hint{font-size:12px;line-height:1.5;color:var(--muted);border-top:1px solid var(--ui-line);padding-top:8px}
 #panelHead{display:none}
 
-/* height tool: pick a component, move it on the playfulness axis */
+/* height tool: pick a territory, move it on the playfulness axis */
 .cl > .inner{transform:translate(-50%,-100%) scale3d(1.35,1.35,1.35);transform-style:preserve-3d}
 .cl .cluster{transform-style:preserve-3d}
-/* world-up expressed in billboard space, so a lifted item rises along Z from any angle */
-.lifted{translate:0 calc(var(--dz) * -1px * sin(var(--pitch))) calc(var(--dz) * 1px * cos(var(--pitch)))}
-.tether{position:absolute;width:0;border-left:3px dashed var(--ink);opacity:.4;transform-origin:0 0;pointer-events:none}
 #stage.lift .item,#stage.lift .sticky,#stage.lift .fun{cursor:ns-resize}
 .picked{outline:5px solid var(--accent);outline-offset:4px}
 .cluster.picked{border-radius:14px}
@@ -252,20 +255,21 @@ const CLUSTERS = [
    {t:'card',img:'img/lk_podcast.jpg',src:'MIT Media Lab',title:'Project Overview ‹ Lifelong Kindergarten',desc:'Join MIT Professor Mitchel Resnick to explore new technologies, activities and strategies for creative learning.',href:'https://www.media.mit.edu/projects/lifelong-kindergarten-podcast/overview/'},
    {t:'card',img:'img/doodle.jpg',src:'Lukori',title:'Doodle Animator',href:'https://lukori.github.io/emotionizer/'}]},
  // Added from Miro 2026-12-16. No playfulness colour on the board yet, so play:'none' (white floor dot) until one is set.
- {id:'friction',label:'FRICTION · the tools that make us',lat:true,pink:true,w:640,x:-190,y:1560,play:'none',items:[
-   {t:'photo',img:'img/bodies1.jpg',cap:'Alta, the single speed city bike',cls:'sm'},
-   {t:'photo',img:'img/bodies2.jpg',cap:'Alta, the single speed city bike (2)',cls:'sm'},
-   {t:'photo',img:'img/norman.jpg',cap:'Things That Make Us Smart, Donald A. Norman',cls:'sm',href:'https://jnd.org/books/things-that-make-us-smart-defending-human-attributes-in-the-age-of-the-machine/'},
-   {t:'card',key:'nudge',src:'The Decision Lab',title:'Nudge Theory',desc:'Small changes to the environment that steer how people decide.',href:'https://thedecisionlab.com/reference-guide/psychology/nudge-theory'},
-   {t:'card',img:'img/biorxiv.jpg',src:'bioRxiv',title:'Landmark-Based Navigation Instructions Improve Incidental Spatial Knowledge Acquisition',desc:'Wunderlich & Gramann. Navigation aids, and what we stop noticing.',href:'https://www.biorxiv.org/content/10.1101/789529v3.full'},
-   {t:'doc',img:'img/designfrictions.jpg',cap:'Design Frictions for Mindful Interactions (Cox et al., CHI 2016)',href:'https://eprints.whiterose.ac.uk/id/eprint/130554/'},
-   {t:'doc',img:'img/doc_friction.jpg',cap:'The Tools That Make Us / FRICTION',href:'https://lukori.github.io/territories/docs/friction.pdf'},
-   {t:'doc',img:'img/doc_terms.jpg',cap:'מושגי יסוד',href:'https://lukori.github.io/territories/docs/terms.pdf'}]},
- {id:'hammer',label:'כשיש לך פטיש ביד everything is a nail',pink:true,x:-1080,y:1520,play:'none',items:[
-   {t:'photo',img:'img/arrival.jpg',cap:'Arrival, Denis Villeneuve',cls:'sm'},
-   {t:'card',img:'img/mitcover.jpg',src:'Design Issues · MIT Press',title:'Learning by Using: Potentials of Learning Experience',desc:'Bendl & Held.',href:'https://direct.mit.edu/desi/article/42/2/15/137597/Learning-by-Using-Potentials-of-Learning'},
-   {t:'photo',img:'img/book_he.jpg',cap:'מבחר הסיפורת הבדיונית, בעריכת רוברט סילברברג',cls:'tall'},
-   {t:'fun',key:'poem',he:true,text:'בְּעֵת בַּשָׁק, וּשְׁלֵי פַחְזָר…'}]},
+ {id:'friction',label:'FRICTION · the tools that make us · כשיש לך פטיש ביד everything is a nail',lat:true,pink:true,w:1443,h:880,x:-480,y:1590,play:'none',
+  // laid out by hand as on the Miro board: [left, top, width] (stickies also height, font size)
+  stickyAt:[[460,264,98,98,18],[568,264,96,98,18],[430,536,104,84,14]],items:[
+   {t:'photo',img:'img/bodies1.jpg',at:[459,0,150],cap:'Alta, the single speed city bike',cls:'sm'},
+   {t:'photo',img:'img/bodies2.jpg',at:[621,0,150],cap:'Alta, the single speed city bike (2)',cls:'sm'},
+   {t:'photo',img:'img/norman.jpg',at:[676,292,129],cap:'Things That Make Us Smart, Donald A. Norman',cls:'sm',href:'https://jnd.org/books/things-that-make-us-smart-defending-human-attributes-in-the-age-of-the-machine/'},
+   {t:'card',key:'nudge',at:[456,390,156],src:'The Decision Lab',title:'Nudge Theory',desc:'Small changes to the environment that steer how people decide.',href:'https://thedecisionlab.com/reference-guide/psychology/nudge-theory'},
+   {t:'card',img:'img/biorxiv.jpg',at:[0,590,158],src:'bioRxiv',title:'Landmark-Based Navigation Instructions Improve Incidental Spatial Knowledge Acquisition',desc:'Wunderlich & Gramann. Navigation aids, and what we stop noticing.',href:'https://www.biorxiv.org/content/10.1101/789529v3.full'},
+   {t:'doc',img:'img/designfrictions.jpg',at:[239,81,181],cap:'Design Frictions for Mindful Interactions (Cox et al., CHI 2016)',href:'https://eprints.whiterose.ac.uk/id/eprint/130554/'},
+   {t:'doc',img:'img/doc_friction.jpg',at:[831,41,294],cap:'The Tools That Make Us / FRICTION',href:'https://lukori.github.io/territories/docs/friction.pdf'},
+   {t:'doc',img:'img/doc_terms.jpg',at:[1150,41,292],cap:'מושגי יסוד',href:'https://lukori.github.io/territories/docs/terms.pdf'},
+   {t:'photo',img:'img/arrival.jpg',at:[212,368,208],cap:'Arrival, Denis Villeneuve',cls:'sm'},
+   {t:'card',img:'img/mitcover.jpg',at:[539,536,156],src:'Design Issues · MIT Press',title:'Learning by Using: Potentials of Learning Experience',desc:'Bendl & Held.',href:'https://direct.mit.edu/desi/article/42/2/15/137597/Learning-by-Using-Potentials-of-Learning'},
+   {t:'photo',img:'img/book_he.jpg',at:[442,688,78],cap:'מבחר הסיפורת הבדיונית, בעריכת רוברט סילברברג',cls:'tall'},
+   {t:'fun',key:'poem',at:[218,690,212],he:true,text:"בְּעֵת בַּשָׁק, וּשְׁלֵי פַחְזָר\nבְּאַפְסֵי-חַק סַבְסוּ, מַקְדוּ:\nאוֹ אָז חִלְכֵּן הָיָה נִמְזָר\nוּמְתֵי-עֲרָן כִּרְדוּ."}]},
  {id:'funlang',label:'שפה של כיף',w:780,x:2080,y:560,play:'none',items:[
    {t:'card',img:'img/suzuki.jpg',src:'designboom',title:'Yuri Suzuki turns amusement park rides into acoustic sculptures',desc:'Onomatopia.',href:'https://www.designboom.com/art/yuri-suzuki-amusement-park-rides-acoustic-sculptures-onomatopia/'},
    {t:'photo',img:'img/ferris.jpg',cap:'Yuri Suzuki, Onomatopia',cls:'sm'},
@@ -299,6 +303,7 @@ const zl=el('div','p bb');zl.style.cssText+='--x:0px;--y:0px;--z:1800px';zl.inne
 
 // clusters
 const jump=document.getElementById('jump');
+const pin=(h,a,cls)=>a?`<div class="pin${cls||''}" style="left:${a[0]}px;top:${a[1]}px;width:${a[2]}px${a[3]?`;height:${a[3]}px`:''}${a[4]?`;--fs:${a[4]}px`:''}">${h}</div>`:h;
 const itemKey=it=>it.img?it.img.replace(/^.*\/|\.\w+$/g,''):(it.key||'fun');
 function itemHTML(it,cid){
   const dk=` data-item="${esc(cid+'--'+itemKey(it))}"`;
@@ -322,10 +327,10 @@ CLUSTERS.forEach(c=>{
   const st=place(el('div','p'),X,Y,0);st.innerHTML=`<div class="stem" style="height:${p.z}px"></div>`;world.append(st);
   const b=el('div','p bb cl');b.style.cssText+=`--x:${X}px;--y:${Y}px;--z:${p.z}px`;
   clusters.set(c.id,{id:c.id,z:p.z,z0:p.z,unset:p===UNSET,b,foot:ft.firstChild,stem:st.firstChild});
-  const stickies=c.label.split(' · ').map((s,i)=>`<div class="sticky${c.lat?' lat':''}" dir="auto" data-key="${c.id}-${i}" data-cluster="${c.id}" data-orig="${esc(s)}">${esc(s)}</div>`).join('');
-  b.innerHTML=`<div class="inner"><div class="cluster${c.pink?' pink':''}" data-id="${c.id}" dir="rtl"${c.w?` style="width:${c.w}px"`:''}>${stickies}${c.items.map(it=>itemHTML(it,c.id)).join('')}</div></div>`;
+  const stickies=c.label.split(' · ').map((s,i)=>pin(`<div class="sticky${c.lat&&!/[א-ת]/.test(s)?' lat':''}" dir="auto" data-key="${c.id}-${i}" data-cluster="${c.id}" data-orig="${esc(s)}">${esc(s)}</div>`,c.stickyAt&&c.stickyAt[i])).join('');
+  b.innerHTML=`<div class="inner"><div class="cluster${c.pink?' pink':''}" data-id="${c.id}" dir="rtl"${c.w?` style="width:${c.w}px${c.h?`;height:${c.h}px`:''}"`:''}>${stickies}${c.items.map(it=>pin(itemHTML(it,c.id),it.at)).join('')}</div></div>`;
   world.append(b);
-  const j=el('button');j.dataset.cluster=c.id;j.textContent=c.label.replace(/\s+/g,' ');j.onclick=()=>flyTo(X,Y,clusters.get(c.id).z);jump.append(j);
+  const j=el('button');j.dataset.cluster=c.id;j.textContent=c.label.replace(/\s+/g,' ');j.onclick=()=>c.h?go({cx:X,cy:Y-c.h*.675,cz:clusters.get(c.id).z,s:Math.min(.85,stage.clientWidth*.66/(c.w*1.35),stage.clientHeight*.8/(c.h*1.35))}):flyTo(X,Y,clusters.get(c.id).z);jump.append(j);
 });
 
 // ---------- camera ----------
@@ -443,7 +448,7 @@ function fitNow(){
   const panel=document.getElementById('panel'), pr=R(panel);
   const left=W>640?pr.right+12:16, bottom=W>640?zb:Math.min(zb,pr.top-12);
   const aw=right-left, ah=bottom-top, ax=(left+right)/2, ay=(top+bottom)/2;
-  const els=document.querySelectorAll('.cluster,.floor-label,.z-label,.fnote .sticky,.lifted');
+  const els=document.querySelectorAll('.cluster,.floor-label,.z-label,.fnote .sticky');
   for(let i=0;i<6;i++){
     render();
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -556,50 +561,34 @@ Object.entries(lsGet(LN)).forEach(([id,d])=>upsertNote({id,...d}));
 })();
 
 // ---------- heights ----------
-// A pick is {kind:'cluster'|'item'|'note', id}. Tapping a cluster's sticky picks the whole cluster; tapping an item picks just it.
-// Clusters store an absolute z. Items store an offset from their cluster, so they ride along when the cluster moves.
+// A pick is {kind:'cluster'|'note', id}. Tapping anything in a territory picks the whole territory: it moves as one group.
 const LH='territories-heights', ZMAX=1700;
-const itemDz=new Map();
 let picked=null;
 const liftBox=document.getElementById('lift'),liftRange=document.getElementById('liftRange'),liftName=document.getElementById('liftName');
-const itemEl=id=>document.querySelector(`[data-item="${id}"]`);
 function pickFrom(t){
   const n=t.closest('.fnote');if(n)return {kind:'note',id:n.dataset.id};
-  const i=t.closest('[data-item]');if(i)return {kind:'item',id:i.dataset.item};
-  const k=t.closest('.sticky');if(k&&k.dataset.cluster)return {kind:'cluster',id:k.dataset.cluster};
+  const k=t.closest('.item,.sticky,.fun')?.closest('.cluster');if(k)return {kind:'cluster',id:k.dataset.id};
   return null;
 }
-const pickEl=p=>p.kind==='note'?notes.get(p.id)?.el.querySelector('.sticky'):p.kind==='item'?itemEl(p.id):clusters.get(p.id)?.b.querySelector('.cluster');
+const pickEl=p=>p.kind==='note'?notes.get(p.id)?.el.querySelector('.sticky'):clusters.get(p.id)?.b.querySelector('.cluster');
 function getHeight(p){
   if(p.kind==='note')return notes.get(p.id)?.z||0;
-  if(p.kind==='cluster')return clusters.get(p.id).z;
-  return clusters.get(p.id.split('--')[0]).z+(itemDz.get(p.id)||0);
+  return clusters.get(p.id).z;
 }
 function paintCluster(C){
   C.b.style.setProperty('--z',C.z+'px');C.stem.style.height=C.z+'px';
   // the floor dot takes the colour of the nearest ring on the pole
   C.foot.style.background=C.unset&&C.z===C.z0?UNSET.c:Object.values(PLAY).reduce((a,b)=>Math.abs(b.z-C.z)<Math.abs(a.z-C.z)?b:a).c;
 }
-function paintItem(id){
-  const n=itemEl(id);if(!n)return;
-  const dz=itemDz.get(id)||0;let t=n.parentNode.querySelector(`.tether[data-for="${id}"]`);
-  n.classList.toggle('lifted',!!dz);
-  if(!dz){n.style.removeProperty('--dz');if(t)t.remove();return}
-  const d=dz/1.35;n.style.setProperty('--dz',d);
-  if(!t){t=el('div','tether');t.dataset.for=id;n.parentNode.append(t)}
-  t.style.left=n.offsetLeft+n.offsetWidth/2+'px';t.style.top=n.offsetTop+n.offsetHeight+'px';t.style.height=Math.abs(d)+'px';
-  t.style.transform=`rotateX(calc(${d>0?90:-90}deg + var(--pitch)))`;
-}
 function setHeight(p,z){
   z=clamp(z,0,ZMAX);
   if(p.kind==='note'){const N=notes.get(p.id);if(!N)return;N.z=z;placeNote(N)}
-  else if(p.kind==='cluster'){const C=clusters.get(p.id);C.z=z;paintCluster(C)}
-  else{itemDz.set(p.id,z-clusters.get(p.id.split('--')[0]).z);paintItem(p.id)}
+  else{const C=clusters.get(p.id);C.z=z;paintCluster(C)}
   if(picked&&picked.id===p.id)liftRange.value=z;
 }
 function saveHeight(p){
   if(p.kind==='note'){saveNote(notes.get(p.id));return}
-  const C=p.kind==='cluster'&&clusters.get(p.id), v=Math.round(C?C.z:itemDz.get(p.id)||0), same=C?v===C.z0:v===0;
+  const C=clusters.get(p.id), v=Math.round(C.z), same=v===C.z0;
   lsPut(LH,o=>{if(same)delete o[p.id];else o[p.id]=v});
   if(db){const d=db.doc('heights/'+p.id);(same?d.delete():d.set({v,at:Date.now()})).catch(()=>{})}
 }
@@ -607,16 +596,15 @@ function loadHeight(id,v){
   if(v!=null&&!Number.isFinite(v))return;
   if(drag&&drag.lift&&drag.lift.id===id)return;
   if(clusters.has(id)){const C=clusters.get(id);C.z=v==null?C.z0:clamp(v,0,ZMAX);paintCluster(C)}
-  else if(itemEl(id)){itemDz.set(id,v||0);paintItem(id)}
   if(picked&&picked.id===id)liftRange.value=getHeight(picked);
 }
 function pick(p){
   document.querySelectorAll('.picked').forEach(n=>n.classList.remove('picked'));
   picked=p;const n=p&&pickEl(p);
   liftBox.toggleAttribute('data-empty',!n);
-  if(!n){picked=null;liftName.textContent='בוחרים פריט, או פתק כדי לבחור אשכול שלם';return}
+  if(!n){picked=null;liftName.textContent='בוחרים טריטוריה';return}
   n.classList.add('picked');
-  liftName.textContent=p.kind==='cluster'?'אשכול: '+jump.querySelector(`button[data-cluster="${p.id}"]`).textContent:(n.dataset.cap||n.textContent).replace(/\s+/g,' ').trim();
+  liftName.textContent=p.kind==='cluster'?'טריטוריה: '+jump.querySelector(`button[data-cluster="${p.id}"]`).textContent:(n.dataset.cap||n.textContent).replace(/\s+/g,' ').trim();
   liftRange.value=getHeight(p);
   document.getElementById('liftReset').hidden=p.kind==='note';
 }
@@ -631,10 +619,8 @@ liftRange.oninput=()=>{if(picked)setHeight(picked,+liftRange.value)};
 liftRange.onchange=()=>{if(picked)saveHeight(picked)};
 document.getElementById('liftUp').onclick=()=>nudge(40);
 document.getElementById('liftDown').onclick=()=>nudge(-40);
-document.getElementById('liftReset').onclick=()=>{if(!picked||picked.kind==='note')return;setHeight(picked,picked.kind==='cluster'?clusters.get(picked.id).z0:clusters.get(picked.id.split('--')[0]).z);saveHeight(picked)};
+document.getElementById('liftReset').onclick=()=>{if(!picked||picked.kind==='note')return;setHeight(picked,clusters.get(picked.id).z0);saveHeight(picked)};
 Object.entries(lsGet(LH)).forEach(([id,v])=>loadHeight(id,v));
-// tethers are measured from layout, so redo them once images set the final card sizes
-document.querySelectorAll('.cluster img').forEach(i=>i.addEventListener('load',()=>itemDz.forEach((v,id)=>v&&paintItem(id))));
 
 // lightbox
 const lb=document.getElementById('lb');

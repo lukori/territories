@@ -1,4 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>to boldly go · טריטוריות</title>
+<meta name="claude:search" content="A 3D whiteboard in the style of Miro that maps creative reference clusters on two floor axes, digital to physical and research to applied, with playfulness as height. People pan, orbit and zoom, open cards and links, edit and add sticky notes, and raise or lower a card or a whole cluster on the playfulness axis. Light dotted board with yellow notes and photos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Inter:wght@400;600&family=Abril+Fatface&display=swap">
@@ -6,7 +10,7 @@
 /* Layout: a Miro-style dotted board laid on the floor of a 3D room; clusters float above it on the playfulness (Z) axis. Single light "whiteboard" look by choice. */
 :root{
   --board:#eef0f3; --dot:#c9ced6; --ink:#1c1d22; --muted:#6b7080; --paper:#ffffff;
-  --sticky:#fff4a3; --accent:#3557ff;
+  --sticky:#fff4a3; --sticky-pink:#f7c6e4; --accent:#3557ff;
   --play-red:#c8161d; --play-orange:#ff9e44; --play-yellow:#ffd83a;
   --ui:#ffffff; --ui-line:#e1e4ea;
   --f-he:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
@@ -25,7 +29,7 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .p{position:absolute;left:0;top:0;transform-style:preserve-3d}
 
 /* floor */
-#floor{width:3400px;height:3000px;margin:-1500px 0 0 -1700px;
+#floor{width:5400px;height:4600px;margin:-2900px 0 0 -2300px;
   background-color:var(--board);
   background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);
   background-size:28px 28px;border-radius:24px;
@@ -57,12 +61,15 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .cluster{width:560px;padding:18px 18px 30px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:center;position:relative}
 .cluster::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:30px;border-left:3px dashed rgba(28,29,34,.45)}
 .sticky{flex:0 0 auto;background:var(--sticky);padding:16px 18px;min-width:120px;max-width:200px;text-align:center;font:500 22px/1.25 var(--f-he);box-shadow:0 8px 14px -8px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.pink .sticky{background:var(--sticky-pink)}
+.fun.he{font:500 26px/1.4 var(--f-he)}
 .sticky.lat{font-family:var(--f-lat);font-weight:600}
 .sticky{cursor:text;white-space:pre-line}
 .fnote .sticky{cursor:grab;min-width:150px;transform:rotate(1deg)}
 .ntools{display:none;justify-content:center;gap:8px;margin-top:10px}
 .fnote.sel .ntools{display:flex}
 .ntools button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font:600 20px/1 var(--f-lat);color:var(--ink);touch-action:none}
+.ntools .ndel.sure{width:auto;padding:0 14px;border-radius:20px;background:var(--play-red);color:#fff;font:500 16px/1 var(--f-he)}
 .ntools .nz{cursor:ns-resize}
 .nstem{width:0;border-left:2px dashed var(--ink);opacity:.3;transform-origin:0 0;transform:rotateX(90deg);margin-left:-1px}
 .sticky.editing{outline:3px solid var(--accent);outline-offset:3px;user-select:text;-webkit-user-select:text;cursor:text}
@@ -111,9 +118,31 @@ button.t svg{width:20px;height:20px;flex:none}
 #panel .hint{font-size:12px;line-height:1.5;color:var(--muted);border-top:1px solid var(--ui-line);padding-top:8px}
 #panelHead{display:none}
 
+/* height tool: pick a component, move it on the playfulness axis */
+.cl > .inner{transform:translate(-50%,-100%) scale3d(1.35,1.35,1.35);transform-style:preserve-3d}
+.cl .cluster{transform-style:preserve-3d}
+/* world-up expressed in billboard space, so a lifted item rises along Z from any angle */
+.lifted{translate:0 calc(var(--dz) * -1px * sin(var(--pitch))) calc(var(--dz) * 1px * cos(var(--pitch)))}
+.tether{position:absolute;width:0;border-left:3px dashed var(--ink);opacity:.4;transform-origin:0 0;pointer-events:none}
+#stage.lift .item,#stage.lift .sticky,#stage.lift .fun{cursor:ns-resize}
+.picked{outline:5px solid var(--accent);outline-offset:4px}
+.cluster.picked{border-radius:14px}
+#lift{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;width:320px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:21}
+#lift[hidden]{display:none}
+#liftHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#liftName{font:500 14px/1.3 var(--f-he);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#liftRow{display:flex;align-items:center;gap:4px}
+#lift[data-empty] #liftRow,#lift[data-empty] #liftReset{display:none}
+#liftRange{flex:1;min-width:0;height:40px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+#liftRange::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--play-yellow),var(--play-orange) 45%,var(--play-red) 85%)}
+#liftRange::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--play-yellow),var(--play-orange) 45%,var(--play-red) 85%)}
+#liftRange::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-sizing:border-box}
+#liftRange::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-sizing:border-box}
+#liftRange:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+
 /* lightbox */
 #lb{position:fixed;inset:0;z-index:40;background:rgba(18,19,24,.78);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
-#lb[hidden]{display:none}
+#lb[hidden],#lb img[hidden]{display:none}
 #lb figure{margin:0;max-width:min(900px,100%);background:var(--paper);border-radius:12px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.4)}
 #lb img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#111}
 #lb figcaption{padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;flex-wrap:wrap}
@@ -127,6 +156,7 @@ button.t svg{width:20px;height:20px;flex:none}
   #panelHead{display:flex}#panel.open #panelHead{border-bottom:1px solid var(--ui-line);margin-bottom:4px}
   #panel{max-width:none}
   #top a{display:none}
+  #lift{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
@@ -146,6 +176,9 @@ button.t svg{width:20px;height:20px;flex:none}
   </button>
   <button class="t" id="toolOrbit" aria-pressed="true" title="סיבוב במרחב (R)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/><path d="M18.5 7.5 21 8l-.5 2.5"/></svg>
+  </button>
+  <button class="t" id="toolLift" aria-pressed="false" title="גובה על ציר המשחקיות (Z)" aria-label="גובה על ציר המשחקיות">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
   </button>
   <div class="sep"></div>
   <button class="t" id="viewTop" title="מבט מלמעלה, כמו במירו">2D</button>
@@ -169,6 +202,15 @@ button.t svg{width:20px;height:20px;flex:none}
   <div id="jump"></div>
 </aside>
 
+<section class="chrome" id="lift" dir="rtl" hidden data-empty aria-label="גובה על ציר המשחקיות">
+  <div id="liftHead"><span id="liftName" aria-live="polite"></span><button class="t" id="liftReset">איפוס</button></div>
+  <div id="liftRow" dir="ltr">
+    <button class="t" id="liftDown" aria-label="להוריד">↓</button>
+    <input type="range" id="liftRange" min="0" max="1700" step="10" aria-label="גובה משחקיות">
+    <button class="t" id="liftUp" aria-label="להעלות">↑</button>
+  </div>
+</section>
+
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="תצוגה מוגדלת">
   <figure>
     <img id="lbImg" alt="">
@@ -179,17 +221,18 @@ button.t svg{width:20px;height:20px;flex:none}
 <script>
 const PLAY = {red:{z:700,c:'var(--play-red)'},orange:{z:380,c:'var(--play-orange)'},yellow:{z:70,c:'var(--play-yellow)'}};
 // x: digital(-) → physical(+); y: research(+) → applied(-). Positions follow the Miro quadrant.
+const UNSET={z:200,c:'var(--paper)'}; // not rated yet
 const CLUSTERS = [
  {id:'superpowers',label:'AI Superpowers',lat:true,x:520,y:990,play:'orange',items:[
    {t:'photo',img:'img/superpowers1.jpg',cap:'Animal Superpowers, Chris Woebken'},
-   {t:'card',img:'img/superpowers3.jpg',src:'Chris Woebken',title:'Animal Superpowers – Chris Woebken',desc:'Animal Superpowers, 2007–present. Ongoing series of five device designs; wearable devices that invite children to experience animal senses.',href:'https://expandedenvironment.org/animal-superpowers'},
+   {t:'card',img:'img/superpowers3.jpg',src:'Chris Woebken',title:'Animal Superpowers – Chris Woebken',desc:'Animal Superpowers, 2007–present. Ongoing series of five device designs; wearable devices that invite children to experience animal senses.',href:'https://chriswoebken.com/Animal-Superpowers'},
    {t:'photo',img:'img/superpowers2.jpg',cap:'Animal Superpowers'}]},
  {id:'layers',label:'שכבות',x:1010,y:540,play:'orange',items:[
    {t:'logo',img:'img/radiolab.jpg',cap:'Radiolab',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
    {t:'card',img:'img/amphorae.jpg',src:'Radiolab Podcasts | WNYC Studios',title:"Stayin' Alive – Transcript",desc:'A look at four unconventional ways to stay alive.',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
    {t:'doc',img:'img/archaeo1.jpg',cap:'Archaeoacoustics – pipe dream or possibility? (Phonograph Makers\' Pages), עמ׳ 1'},
    {t:'doc',img:'img/archaeo2.jpg',cap:'Archaeoacoustics, עמ׳ 2'},
-   {t:'video',img:'img/img2103.jpg',cap:'IMG 2103 · YouTube (lukoor)',badge:'YouTube'},
+   {t:'video',img:'img/img2103.jpg',cap:'IMG 2103 · YouTube',badge:'YouTube',href:'https://www.youtube.com/watch?v=CkM0JYywjds'},
    {t:'photo',img:'img/boards.jpg',cap:'לוחות עם רכיבים'}]},
  {id:'analog',label:'אנלוגיטלי',x:310,y:450,play:'yellow',items:[
    {t:'video',img:'img/analog1.jpg',cap:'וידאו: מקרן בחלל חשוך',badge:'וידאו',cls:'sm'},
@@ -198,15 +241,45 @@ const CLUSTERS = [
  {id:'nonverbal',label:'תקשורת לא מילולית',x:-920,y:720,play:'orange',items:[
    {t:'photo',img:'img/chat.jpg',cap:'צילום מסך: שיחה',cls:'wide'},
    {t:'card',img:'img/facemusic.jpg',src:'Pentagram',title:'Face the Music',desc:'Pentagram’s interactive 2019 holiday card lets you make music with your face.',href:'https://www.pentagram.com/work/face-the-music'},
-   {t:'fun',text:'smile text :)'}]},
+   {t:'fun',text:'smile text :)'},
+   {t:'video',img:'img/olle.jpg',cap:'OLL.E Speaker · Dafna Broza',badge:'YouTube',href:'https://www.youtube.com/watch?v=naPk4DrhgoA'}]},
  {id:'immersive',label:'משחק אימרסיבי',x:-440,y:150,play:'red',items:[
    {t:'card',img:'img/lego.jpg',src:'LEGO',title:'LEGO® SMART Play™ System',desc:'Introducing the LEGO SMART Play system, made with the creativity of kids in mind.',href:'https://www.lego.com/en-il/smart-play'},
-   {t:'card',img:'img/arches.jpg',src:'Lukori',title:'Arches 3D',desc:'הקישור המקורי נמצא בלוח המירו.'}]},
- {id:'cocreation',label:'co-creation · AI-(co)-PLAY',lat:true,x:-740,y:-540,play:'red',items:[
-   {t:'card',img:'img/automatar.jpg',src:'LinkedIn · MIT Media Lab',title:'The Automatar: An AI-Powered Acoustic Guitar',desc:'MIT Media Lab introduces the Automatar, crafted entirely from scratch.',href:'https://www.media.mit.edu/projects/automatar/overview/'},
+   {t:'card',img:'img/arches.jpg',src:'Lukori',title:'Arches 3D',href:'https://lukori.github.io/arches-3d/'}]},
+ {id:'cocreation',label:'co-creation · AI-(co)-PLAY\nAI Jam',lat:true,x:-740,y:-540,play:'red',items:[
+   {t:'card',img:'img/automatar.jpg',src:'LinkedIn · MIT Media Lab',title:'The Automatar: An AI-Powered Acoustic Guitar',desc:'MIT Media Lab introduces the Automatar, crafted entirely from scratch.',href:'https://lnkd.in/p/dDTmC_92'},
    {t:'photo',img:'img/lk_book.jpg',cap:'Lifelong Kindergarten, Mitchel Resnick',href:'https://www.media.mit.edu/groups/lifelong-kindergarten/overview/'},
-   {t:'card',img:'img/lk_podcast.jpg',src:'MIT Media Lab',title:'Project Overview ‹ Lifelong Kindergarten',desc:'Join MIT Professor Mitchel Resnick to explore new technologies, activities and strategies for creative learning.',href:'https://www.media.mit.edu/groups/lifelong-kindergarten/overview/'},
+   {t:'card',img:'img/lk_podcast.jpg',src:'MIT Media Lab',title:'Project Overview ‹ Lifelong Kindergarten',desc:'Join MIT Professor Mitchel Resnick to explore new technologies, activities and strategies for creative learning.',href:'https://www.media.mit.edu/projects/lifelong-kindergarten-podcast/overview/'},
    {t:'card',img:'img/doodle.jpg',src:'Lukori',title:'Doodle Animator',href:'https://lukori.github.io/emotionizer/'}]},
+ // Added from Miro 2026-12-16. No playfulness colour on the board yet, so play:'none' (white floor dot) until one is set.
+ {id:'friction',label:'FRICTION · the tools that make us',lat:true,pink:true,w:640,x:-190,y:1560,play:'none',items:[
+   {t:'photo',img:'img/bodies1.jpg',cap:'Alta, the single speed city bike',cls:'sm'},
+   {t:'photo',img:'img/bodies2.jpg',cap:'Alta, the single speed city bike (2)',cls:'sm'},
+   {t:'photo',img:'img/norman.jpg',cap:'Things That Make Us Smart, Donald A. Norman',cls:'sm'},
+   {t:'card',key:'nudge',src:'The Decision Lab',title:'Nudge Theory',desc:'Small changes to the environment that steer how people decide.',href:'https://thedecisionlab.com/reference-guide/psychology/nudge-theory'},
+   {t:'card',img:'img/biorxiv.jpg',src:'bioRxiv',title:'Landmark-Based Navigation Instructions Improve Incidental Spatial Knowledge Acquisition',desc:'Wunderlich & Gramann. Navigation aids, and what we stop noticing.',href:'https://www.biorxiv.org/content/10.1101/789529v3.full'},
+   {t:'doc',img:'img/designfrictions.jpg',cap:'Design Frictions for Mindful Interactions (Cox et al., CHI 2016)',href:'https://doi.org/10.1145/2851581.2892410'},
+   {t:'doc',img:'img/doc_friction.jpg',cap:'The Tools That Make Us / FRICTION'},
+   {t:'doc',img:'img/doc_terms.jpg',cap:'מושגי יסוד'}]},
+ {id:'hammer',label:'כשיש לך פטיש ביד everything is a nail',pink:true,x:-1080,y:1520,play:'none',items:[
+   {t:'photo',img:'img/arrival.jpg',cap:'Arrival, Denis Villeneuve',cls:'sm'},
+   {t:'card',img:'img/mitcover.jpg',src:'Design Issues · MIT Press',title:'Learning by Using: Potentials of Learning Experience',desc:'Bendl & Held.',href:'https://direct.mit.edu/desi/article/42/2/15/137597/Learning-by-Using-Potentials-of-Learning'},
+   {t:'photo',img:'img/book_he.jpg',cap:'מבחר הסיפורת הבדיונית, בעריכת רוברט סילברברג',cls:'tall'},
+   {t:'fun',key:'poem',he:true,text:'בְּעֵת בַּשָׁק, וּשְׁלֵי פַחְזָר…'}]},
+ {id:'funlang',label:'שפה של כיף',w:780,x:2080,y:560,play:'none',items:[
+   {t:'card',img:'img/suzuki.jpg',src:'designboom',title:'Yuri Suzuki turns amusement park rides into acoustic sculptures',desc:'Onomatopia.',href:'https://www.designboom.com/art/yuri-suzuki-amusement-park-rides-acoustic-sculptures-onomatopia/'},
+   {t:'photo',img:'img/ferris.jpg',cap:'Yuri Suzuki, Onomatopia',cls:'sm'},
+   {t:'photo',img:'img/toys_a.jpg',cap:'jaeyeop_kim_ · Instagram',href:'https://www.instagram.com/jaeyeop_kim_'},
+   {t:'video',img:'img/toys_b.jpg',cap:'yue.cho · Instagram',badge:'וידאו',cls:'sm',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/loops.jpg',cap:'yue.cho: כלים לבועות סבון',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/spoons.jpg',cap:'yue.cho: רצף תנועה של בועה',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/workshop.jpg',cap:'yue.cho: Workshop',cls:'sm',href:'https://www.instagram.com/yue.cho/'}]},
+ {id:'connect',label:'מוצרים שמקשרים בין אנשים',x:900,y:-560,play:'none',items:[
+   {t:'card',img:'img/sher.jpg',src:'designboom',title:"Daniel Sher's objects strengthen long distance relationships",desc:"Saying Things That Can't Be Said.",href:'https://www.designboom.com/design/daniel-sher-saying-things-that-cant-be-said-08-19-2014/'},
+   {t:'photo',img:'img/yprint.jpg',cap:'רמזור: הולך רגל עם כלי ביד'}]},
+ {id:'teach',label:'כלים שמלמדים אותך.\nתקשורת אחרת עם AI',w:240,x:-1230,y:20,play:'none',items:[]},
+ {id:'shahar',label:'רפרנס לשחר',pink:true,w:260,x:1240,y:1560,play:'none',items:[
+   {t:'card',key:'insta',src:'Instagram',title:'פוסט באינסטגרם',href:'https://www.instagram.com/p/C8e31fGyQnL/'}]},
 ];
 
 const world=document.getElementById('world'), stage=document.getElementById('stage');
@@ -226,29 +299,33 @@ const zl=el('div','p bb');zl.style.cssText+='--x:0px;--y:0px;--z:1800px';zl.inne
 
 // clusters
 const jump=document.getElementById('jump');
-function itemHTML(it){
+const itemKey=it=>it.img?it.img.replace(/^.*\/|\.\w+$/g,''):(it.key||'fun');
+function itemHTML(it,cid){
+  const dk=` data-item="${esc(cid+'--'+itemKey(it))}"`;
   const link=it.href?` href="${esc(it.href)}" target="_blank" rel="noopener"`:'';
-  if(it.t==='fun') return `<div class="fun" dir="ltr">${esc(it.text)}</div>`;
+  if(it.t==='fun') return `<div class="fun${it.he?' he':''}"${dk} dir="${it.he?'rtl':'ltr'}">${esc(it.text)}</div>`;
   if(it.t==='card'){
-    return `<a class="item card"${link} data-img="${esc(it.img)}" data-cap="${esc(it.title)}" data-href="${esc(it.href||'')}" tabindex="0">
-      <img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">
-      <div class="meta"><div class="src"><i></i>${esc(it.src)}</div><h3>${esc(it.title)}</h3><p>${esc(it.desc)}</p></div></a>`;
+    return `<a class="item card"${link}${dk} data-img="${esc(it.img||'')}" data-cap="${esc(it.title)}" data-href="${esc(it.href||'')}" tabindex="0">
+      ${it.img?`<img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">`:''}
+      <div class="meta"><div class="src"><i></i>${esc(it.src)}</div><h3>${esc(it.title)}</h3>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div></a>`;
   }
   const cls={photo:'photo',video:'photo play',doc:'doc',logo:'logo-tile'}[it.t]+(it.cls?' '+it.cls:'');
   const style=it.cls==='wide'?' style="width:300px"':'';
-  return `<div class="item ${cls}"${style} role="button" tabindex="0" data-img="${esc(it.img)}" data-cap="${esc(it.cap)}" data-href="${esc(it.href||'')}" data-video="${it.t==='video'?1:''}">
+  return `<div class="item ${cls}"${style}${dk} role="button" tabindex="0" data-img="${esc(it.img)}" data-cap="${esc(it.cap)}" data-href="${esc(it.href||'')}" data-video="${it.t==='video'?1:''}">
     <img src="${esc(it.img)}" alt="${esc(it.cap)}" loading="lazy">${it.badge?`<span class="badge">${esc(it.badge)}</span>`:''}</div>`;
 }
+const clusters=new Map();
 CLUSTERS.forEach(c=>{
-  const p=PLAY[c.play], X=c.x, Y=-c.y;
+  const p=PLAY[c.play]||UNSET, X=c.x, Y=-c.y;
   const sh=place(el('div','p'),X,Y,0.5);sh.innerHTML='<div class="shadow"></div>';world.append(sh);
   const ft=place(el('div','p'),X,Y,1);ft.innerHTML=`<div class="foot" style="background:${p.c}"></div>`;world.append(ft);
   const st=place(el('div','p'),X,Y,0);st.innerHTML=`<div class="stem" style="height:${p.z}px"></div>`;world.append(st);
-  const b=el('div','p bb');b.style.cssText+=`--x:${X}px;--y:${Y}px;--z:${p.z}px`;
+  const b=el('div','p bb cl');b.style.cssText+=`--x:${X}px;--y:${Y}px;--z:${p.z}px`;
+  clusters.set(c.id,{id:c.id,z:p.z,z0:p.z,unset:p===UNSET,b,foot:ft.firstChild,stem:st.firstChild});
   const stickies=c.label.split(' · ').map((s,i)=>`<div class="sticky${c.lat?' lat':''}" dir="auto" data-key="${c.id}-${i}" data-cluster="${c.id}" data-orig="${esc(s)}">${esc(s)}</div>`).join('');
-  b.innerHTML=`<div class="inner"><div class="cluster" dir="rtl">${stickies}${c.items.map(itemHTML).join('')}</div></div>`;
+  b.innerHTML=`<div class="inner"><div class="cluster${c.pink?' pink':''}" data-id="${c.id}" dir="rtl"${c.w?` style="width:${c.w}px"`:''}>${stickies}${c.items.map(it=>itemHTML(it,c.id)).join('')}</div></div>`;
   world.append(b);
-  const j=el('button');j.dataset.cluster=c.id;j.textContent=c.label;j.onclick=()=>flyTo(X,Y,p.z);jump.append(j);
+  const j=el('button');j.dataset.cluster=c.id;j.textContent=c.label.replace(/\s+/g,' ');j.onclick=()=>flyTo(X,Y,clusters.get(c.id).z);jump.append(j);
 });
 
 // ---------- camera ----------
@@ -283,9 +360,9 @@ function screenToGround(dx,dy){
 
 // pointer handling
 let mode='orbit', drag=null; const pts=new Map();
-const toolPan=document.getElementById('toolPan'), toolOrbit=document.getElementById('toolOrbit');
-function setMode(m){mode=m;toolPan.setAttribute('aria-pressed',m==='pan');toolOrbit.setAttribute('aria-pressed',m==='orbit');stage.classList.toggle('orbit',m==='orbit')}
-toolPan.onclick=()=>setMode('pan');toolOrbit.onclick=()=>setMode('orbit');
+const toolPan=document.getElementById('toolPan'), toolOrbit=document.getElementById('toolOrbit'), toolLift=document.getElementById('toolLift');
+function setMode(m){mode=m;toolPan.setAttribute('aria-pressed',m==='pan');toolOrbit.setAttribute('aria-pressed',m==='orbit');stage.classList.toggle('orbit',m==='orbit');stage.classList.toggle('lift',m==='lift');toolLift.setAttribute('aria-pressed',m==='lift');liftMode(m==='lift')}
+toolPan.onclick=()=>setMode('pan');toolOrbit.onclick=()=>setMode('orbit');toolLift.onclick=()=>setMode(mode==='lift'?'orbit':'lift');
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('pointerdown',e=>{
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -294,8 +371,9 @@ stage.addEventListener('pointerdown',e=>{
   const fn=e.target.closest('.fnote');
   document.querySelectorAll('.fnote.sel').forEach(x=>{if(x!==fn)x.classList.remove('sel')});
   if(pts.size===2){const [a,b]=[...pts.values()];drag={pinch:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
-  const orbit=mode==='orbit'||e.button===2||e.shiftKey||e.altKey;
-  drag={x:e.clientX,y:e.clientY,orbit,moved:false,startEl:e.target.closest('.item, .sticky'),note:fn&&!orbit?fn:null,zNote:e.target.closest('.nz')?fn:null};
+  const force=e.button===2||e.shiftKey||e.altKey, orbit=mode!=='pan'||force;
+  if(mode==='lift'&&!force){const s=pickFrom(e.target);if(s){pick(s);drag={x:e.clientX,y:e.clientY,moved:false,lift:s};target=null;return}}
+  drag={x:e.clientX,y:e.clientY,orbit,moved:false,startEl:e.target.closest('.item, .sticky'),note:fn&&!force?fn:null,zNote:e.target.closest('.nz')?fn:null};
   target=null;
 });
 stage.addEventListener('pointermove',e=>{
@@ -307,6 +385,7 @@ stage.addEventListener('pointermove',e=>{
   if(!drag.moved&&Math.hypot(dx,dy)<5)return;
   if(!drag.moved){drag.moved=true;stage.setPointerCapture(e.pointerId);stage.classList.add('dragging')}
   drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.lift){setHeight(drag.lift,getHeight(drag.lift)-dy/cam.s/Math.max(.35,Math.sin(cam.pitch*Math.PI/180)));return}
   if(drag.zNote){const N=notes.get(drag.zNote.dataset.id);N.z=clamp(N.z-dy/cam.s/Math.max(.35,Math.sin(cam.pitch*Math.PI/180)),0,1700);placeNote(N);return}
   if(drag.note){const N=notes.get(drag.note.dataset.id);const [gx,gy]=screenToGround(dx,dy);N.x+=gx;N.y+=gy;placeNote(N);return}
   if(drag.orbit){cam.yaw-=dx*.3;cam.pitch=clamp(cam.pitch-dy*.3,0,80)}
@@ -315,6 +394,7 @@ stage.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
   pts.delete(e.pointerId);
+  if(drag&&drag.lift&&drag.moved)saveHeight(drag.lift);
   if(drag&&drag.moved&&(drag.note||drag.zNote))saveNote(notes.get((drag.note||drag.zNote).dataset.id));
   if(drag&&!drag.pinch&&!drag.moved&&drag.zNote){}
   else if(drag&&!drag.pinch&&!drag.moved&&e.target.closest&&e.target.closest('.ndel')){delNote(e.target.closest('.fnote'))}
@@ -335,11 +415,15 @@ stage.addEventListener('wheel',e=>{
 },{passive:false});
 
 // keyboard: open focused item, arrows pan, keys switch tools
-stage.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('.item');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openItem(it)}});
+stage.addEventListener('keydown',e=>{const it=e.target.closest&&e.target.closest('.item');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(mode==='lift')pick(pickFrom(it));else openItem(it)}});
 addEventListener('keydown',e=>{
   if(e.target.isContentEditable)return;
   if(!lb.hidden){if(e.key==='Escape')closeLb();return}
+  if(e.target.id==='liftRange')return;
   const k=e.key, step=60/cam.s;
+  if(mode==='lift'&&picked&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();nudge(k==='ArrowUp'?40:-40);return}
+  if(mode==='lift'&&k==='Escape'){if(picked)pick(null);else setMode('orbit');return}
+  if(k==='z'||k==='Z'){if(!e.metaKey&&!e.ctrlKey)setMode('lift');return}
   if(k==='h'||k==='H')setMode('pan');else if(k==='r'||k==='R')setMode('orbit');
   else if(k==='ArrowLeft'){go({cx:cam.cx-step})}else if(k==='ArrowRight'){go({cx:cam.cx+step})}
   else if(k==='ArrowUp'){go({cy:cam.cy-step})}else if(k==='ArrowDown'){go({cy:cam.cy+step})}
@@ -359,7 +443,7 @@ function fitNow(){
   const panel=document.getElementById('panel'), pr=R(panel);
   const left=W>640?pr.right+12:16, bottom=W>640?zb:Math.min(zb,pr.top-12);
   const aw=right-left, ah=bottom-top, ax=(left+right)/2, ay=(top+bottom)/2;
-  const els=document.querySelectorAll('.cluster,.floor-label,.z-label,.fnote .sticky');
+  const els=document.querySelectorAll('.cluster,.floor-label,.z-label,.fnote .sticky,.lifted');
   for(let i=0;i<6;i++){
     render();
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -444,7 +528,13 @@ function removeNote(id,save){
   const N=notes.get(id);if(!N)return;N.el.remove();N.stem.remove();notes.delete(id);
   if(save){lsPut(LN,o=>{delete o[id]});if(db)db.doc('notes/'+id).delete().catch(()=>{})}
 }
-function delNote(fn){const N=notes.get(fn.dataset.id);if(N&&(!N.text||confirm('למחוק את הפתק?')))removeNote(N.id,true)}
+// confirm() is blocked inside artifacts, so ✕ asks in place: the second tap deletes
+function delNote(fn){
+  const N=notes.get(fn.dataset.id), b=fn.querySelector('.ndel');if(!N)return;
+  if(!N.text||b.classList.contains('sure')){removeNote(N.id,true);return}
+  b.classList.add('sure');b.textContent='למחוק?';
+  setTimeout(()=>{b.classList.remove('sure');b.textContent='✕'},3000);
+}
 function addNote(){
   const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const N=upsertNote({id,x:cam.cx+(Math.random()-.5)*80,y:cam.cy+(Math.random()-.5)*80,z:clamp(cam.cz,60,1500),text:''});
@@ -458,17 +548,99 @@ Object.entries(lsGet(LN)).forEach(([id,d])=>upsertNote({id,...d}));
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
   if(!db)return;
   db.collection('stickies').onSnapshot(q=>q.docs.forEach(d=>{const v=d.data();if(v)setSticky(d.id,v.text)}),()=>{});
+  db.collection('heights').onSnapshot(q=>q.docChanges().forEach(ch=>{const v=ch.doc.data();loadHeight(ch.doc.id,ch.type==='removed'?null:v&&v.v)}),()=>{});
   db.collection('notes').onSnapshot(q=>q.docChanges().forEach(ch=>{
     if(ch.type==='removed')removeNote(ch.doc.id,false);
     else{const v=ch.doc.data();if(v)upsertNote({id:ch.doc.id,...v})}
   }),()=>{});
 })();
 
+// ---------- heights ----------
+// A pick is {kind:'cluster'|'item'|'note', id}. Tapping a cluster's sticky picks the whole cluster; tapping an item picks just it.
+// Clusters store an absolute z. Items store an offset from their cluster, so they ride along when the cluster moves.
+const LH='territories-heights', ZMAX=1700;
+const itemDz=new Map();
+let picked=null;
+const liftBox=document.getElementById('lift'),liftRange=document.getElementById('liftRange'),liftName=document.getElementById('liftName');
+const itemEl=id=>document.querySelector(`[data-item="${id}"]`);
+function pickFrom(t){
+  const n=t.closest('.fnote');if(n)return {kind:'note',id:n.dataset.id};
+  const i=t.closest('[data-item]');if(i)return {kind:'item',id:i.dataset.item};
+  const k=t.closest('.sticky');if(k&&k.dataset.cluster)return {kind:'cluster',id:k.dataset.cluster};
+  return null;
+}
+const pickEl=p=>p.kind==='note'?notes.get(p.id)?.el.querySelector('.sticky'):p.kind==='item'?itemEl(p.id):clusters.get(p.id)?.b.querySelector('.cluster');
+function getHeight(p){
+  if(p.kind==='note')return notes.get(p.id)?.z||0;
+  if(p.kind==='cluster')return clusters.get(p.id).z;
+  return clusters.get(p.id.split('--')[0]).z+(itemDz.get(p.id)||0);
+}
+function paintCluster(C){
+  C.b.style.setProperty('--z',C.z+'px');C.stem.style.height=C.z+'px';
+  // the floor dot takes the colour of the nearest ring on the pole
+  C.foot.style.background=C.unset&&C.z===C.z0?UNSET.c:Object.values(PLAY).reduce((a,b)=>Math.abs(b.z-C.z)<Math.abs(a.z-C.z)?b:a).c;
+}
+function paintItem(id){
+  const n=itemEl(id);if(!n)return;
+  const dz=itemDz.get(id)||0;let t=n.parentNode.querySelector(`.tether[data-for="${id}"]`);
+  n.classList.toggle('lifted',!!dz);
+  if(!dz){n.style.removeProperty('--dz');if(t)t.remove();return}
+  const d=dz/1.35;n.style.setProperty('--dz',d);
+  if(!t){t=el('div','tether');t.dataset.for=id;n.parentNode.append(t)}
+  t.style.left=n.offsetLeft+n.offsetWidth/2+'px';t.style.top=n.offsetTop+n.offsetHeight+'px';t.style.height=Math.abs(d)+'px';
+  t.style.transform=`rotateX(calc(${d>0?90:-90}deg + var(--pitch)))`;
+}
+function setHeight(p,z){
+  z=clamp(z,0,ZMAX);
+  if(p.kind==='note'){const N=notes.get(p.id);if(!N)return;N.z=z;placeNote(N)}
+  else if(p.kind==='cluster'){const C=clusters.get(p.id);C.z=z;paintCluster(C)}
+  else{itemDz.set(p.id,z-clusters.get(p.id.split('--')[0]).z);paintItem(p.id)}
+  if(picked&&picked.id===p.id)liftRange.value=z;
+}
+function saveHeight(p){
+  if(p.kind==='note'){saveNote(notes.get(p.id));return}
+  const C=p.kind==='cluster'&&clusters.get(p.id), v=Math.round(C?C.z:itemDz.get(p.id)||0), same=C?v===C.z0:v===0;
+  lsPut(LH,o=>{if(same)delete o[p.id];else o[p.id]=v});
+  if(db){const d=db.doc('heights/'+p.id);(same?d.delete():d.set({v,at:Date.now()})).catch(()=>{})}
+}
+function loadHeight(id,v){
+  if(v!=null&&!Number.isFinite(v))return;
+  if(drag&&drag.lift&&drag.lift.id===id)return;
+  if(clusters.has(id)){const C=clusters.get(id);C.z=v==null?C.z0:clamp(v,0,ZMAX);paintCluster(C)}
+  else if(itemEl(id)){itemDz.set(id,v||0);paintItem(id)}
+  if(picked&&picked.id===id)liftRange.value=getHeight(picked);
+}
+function pick(p){
+  document.querySelectorAll('.picked').forEach(n=>n.classList.remove('picked'));
+  picked=p;const n=p&&pickEl(p);
+  liftBox.toggleAttribute('data-empty',!n);
+  if(!n){picked=null;liftName.textContent='בוחרים פריט, או פתק כדי לבחור אשכול שלם';return}
+  n.classList.add('picked');
+  liftName.textContent=p.kind==='cluster'?'אשכול: '+jump.querySelector(`button[data-cluster="${p.id}"]`).textContent:(n.dataset.cap||n.textContent).replace(/\s+/g,' ').trim();
+  liftRange.value=getHeight(p);
+  document.getElementById('liftReset').hidden=p.kind==='note';
+}
+function nudge(d){if(!picked)return;setHeight(picked,getHeight(picked)+d);saveHeight(picked)}
+function liftMode(on){
+  liftBox.hidden=!on;pick(null);
+  if(on&&cam.pitch<25){ // height can't be seen from straight above: tilt, keeping everything in view
+    const from={...cam};Object.assign(cam,{pitch:64,yaw:-22,cx:0,cy:-120});fitNow();const to={...cam};Object.assign(cam,from);render();go(to);
+  }
+}
+liftRange.oninput=()=>{if(picked)setHeight(picked,+liftRange.value)};
+liftRange.onchange=()=>{if(picked)saveHeight(picked)};
+document.getElementById('liftUp').onclick=()=>nudge(40);
+document.getElementById('liftDown').onclick=()=>nudge(-40);
+document.getElementById('liftReset').onclick=()=>{if(!picked||picked.kind==='note')return;setHeight(picked,picked.kind==='cluster'?clusters.get(picked.id).z0:clusters.get(picked.id.split('--')[0]).z);saveHeight(picked)};
+Object.entries(lsGet(LH)).forEach(([id,v])=>loadHeight(id,v));
+// tethers are measured from layout, so redo them once images set the final card sizes
+document.querySelectorAll('.cluster img').forEach(i=>i.addEventListener('load',()=>itemDz.forEach((v,id)=>v&&paintItem(id))));
+
 // lightbox
 const lb=document.getElementById('lb');
 function openItem(it){
   const href=it.dataset.href;
-  document.getElementById('lbImg').src=it.dataset.img;
+  const im=document.getElementById('lbImg');im.hidden=!it.dataset.img;if(it.dataset.img)im.src=it.dataset.img;else im.removeAttribute('src');
   document.getElementById('lbImg').alt=it.dataset.cap;
   document.getElementById('lbCap').textContent=it.dataset.cap;
   document.getElementById('lbLink').innerHTML=href?`<a href="${esc(href)}" target="_blank" rel="noopener">פתיחת הקישור ↗</a>`

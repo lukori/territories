@@ -12,11 +12,18 @@ Live: https://lukori.github.io/territories/
 - Drag to pan. Use the wheel or a pinch to zoom.
 - Shift + drag, a right-drag or the rotate tool orbits the view.
 - The 2D button gives the flat top view, like Miro. The 3D button goes back to the angled view.
-- Tap a card to enlarge it and open its link.
+- The page opens in the flat 2D view.
+- Tap a card to enlarge it and open its link. Tap a sticky to edit it. The note button (N) adds a free note.
+- The height tool (↕, key Z) moves things on the playfulness axis. Tap an item to pick only it, or a sticky to pick its whole cluster. Then drag up or down, use the slider, or press the ↑ ↓ keys. "איפוס" puts it back.
+
+Edits, notes and heights are saved in the artifact's database on claude.ai. On GitHub Pages they stay in each visitor's browser.
+
+## Unrated clusters
+Clusters with `play:'none'` have no playfulness dot on the Miro board yet. They float at z 200 (`UNSET`) with a white floor dot. Give one a colour by changing it to `red`, `orange` or `yellow`.
 
 ## Tuned values (in `index.html`)
 - Cluster heights (`PLAY`): yellow 70, orange 380, red 700. Before these were 120 / 330 / 560.
 - The "משחקי ↑" label sits at z=1800 and the pole is 1780 tall. The label is outlined, at the same size as the axis labels.
 - Axis labels lie flat in the 2D view. They stand up, perpendicular to the floor and facing the camera, when the pitch is over 35° or the yaw is over 50°.
 
-The images were cropped from screenshots of the Miro board, so they are not full resolution.
+The first images were cropped from screenshots of the Miro board. Those added on 2026-12-16 come from the original files, scaled to 700px wide. The two draft PDFs are small thumbnails only, and no PDF is stored here.

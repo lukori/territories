@@ -29,11 +29,11 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .p{position:absolute;left:0;top:0;transform-style:preserve-3d}
 
 /* floor */
-#floor{width:5400px;height:4800px;margin:-3100px 0 0 -2300px;
+/* painted at a third of its size and scaled up: at full size (5400x4800) it used ~400MB of tiles and the browser dropped pictures */
+#floor{width:1800px;height:1600px;margin:-1033.33px 0 0 -766.67px;transform-origin:766.67px 1033.33px;scale:3;
   background-color:var(--board);
-  background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);
-  background-size:28px 28px;border-radius:24px;
-  box-shadow:0 0 0 1px rgba(28,29,34,.04)}
+  background-image:radial-gradient(var(--dot) .5px,transparent .62px);
+  background-size:9.333px 9.333px;border-radius:8px}
 .axis{position:absolute;border-color:var(--ink);opacity:.75}
 #ax-x{width:2700px;height:0;border-top:5px dashed;margin:-2px 0 0 -1350px}
 #ax-y{height:2500px;width:0;border-left:5px dashed;margin:-1250px 0 0 -2px}
@@ -61,9 +61,14 @@ body{margin:0;background:var(--board);color:var(--ink);font-family:var(--f-he);o
 .cluster{width:560px;padding:18px 18px 30px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:center;position:relative}
 .cluster::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:30px;border-left:3px dashed rgba(28,29,34,.45)}
 .sticky{flex:0 0 auto;background:var(--sticky);padding:16px 18px;min-width:120px;max-width:200px;text-align:center;font:500 22px/1.25 var(--f-he);box-shadow:0 8px 14px -8px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
-.pink .sticky{background:var(--sticky-pink)}
+.pink .sticky,.sticky.p{background:var(--sticky-pink)}
+.pink .sticky.y{background:var(--sticky)}
+.lines{position:absolute;left:0;top:0;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:1.5}
+.lines marker{fill:var(--ink);stroke:none}
 .fun.he{font:500 22px/1.5 var(--f-he);white-space:pre;text-align:right}
-.pin{position:absolute;transform-style:preserve-3d}
+.pin{position:absolute}
+.pin>.blank{height:100%}
+.pin>.blank::before{content:"";display:block;height:56%;background:linear-gradient(45deg,#f9a13a,#dd2a7b 55%,#8134af)}
 .cluster .pin>.item{width:100%;box-sizing:border-box}
 .pin>.card img{aspect-ratio:1.45;object-fit:cover}
 .pin>.card h3{font-size:12.5px}.pin>.card p{font-size:10.5px}.pin>.card .meta{padding:8px 10px 10px}
@@ -125,8 +130,6 @@ button.t svg{width:20px;height:20px;flex:none}
 #panelHead{display:none}
 
 /* height tool: pick a territory, move it on the playfulness axis */
-.cl > .inner{transform:translate(-50%,-100%) scale3d(1.35,1.35,1.35);transform-style:preserve-3d}
-.cl .cluster{transform-style:preserve-3d}
 #stage.lift .item,#stage.lift .sticky,#stage.lift .fun{cursor:ns-resize}
 .picked{outline:5px solid var(--accent);outline-offset:4px}
 .cluster.picked{border-radius:14px}
@@ -230,13 +233,26 @@ const CLUSTERS = [
    {t:'photo',img:'img/superpowers1.jpg',cap:'Animal Superpowers, Chris Woebken'},
    {t:'card',img:'img/superpowers3.jpg',src:'Chris Woebken',title:'Animal Superpowers – Chris Woebken',desc:'Animal Superpowers, 2007–present. Ongoing series of five device designs; wearable devices that invite children to experience animal senses.',href:'https://chriswoebken.com/Animal-Superpowers'},
    {t:'photo',img:'img/superpowers2.jpg',cap:'Animal Superpowers'}]},
- {id:'layers',label:'שכבות',x:1010,y:540,play:'orange',items:[
-   {t:'logo',img:'img/radiolab.jpg',cap:'Radiolab',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
-   {t:'card',img:'img/amphorae.jpg',src:'Radiolab Podcasts | WNYC Studios',title:"Stayin' Alive – Transcript",desc:'A look at four unconventional ways to stay alive.',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
-   {t:'doc',img:'img/archaeo1.jpg',cap:'Archaeoacoustics – pipe dream or possibility? Christer Hamp',href:'http://www.christerhamp.se/phono/archaeo/archaeo.html'},
-   {t:'doc',img:'img/archaeo2.jpg',cap:'Acoustic Recordings from Antiquity, Richard G. Woodbridge III (IEEE, 1969)',href:'https://doi.org/10.1109/proc.1969.7314'},
-   {t:'video',img:'img/img2103.jpg',cap:'IMG 2103 · YouTube',badge:'YouTube',href:'https://www.youtube.com/watch?v=CkM0JYywjds'},
-   {t:'photo',img:'img/boards.jpg',cap:'לוחות עם רכיבים'}]},
+ {id:'layers',label:'שכבות · שפה של כיף · רפרנס לשחר',w:1619,h:1383,x:1800,y:400,play:'orange',
+  // laid out as on the Miro board, like FRICTION. lines: the board's connectors ('>' ends in an arrow)
+  stickyAt:[[194,815,152,81,28],[1003,1094,179,205,42],[402,1,104,119,22,'p']],
+  lines:['>838,1073 838,721 626,721 626,370','612,1098 1159,1033'],items:[
+   {t:'logo',img:'img/radiolab.jpg',at:[55,926,120],cap:'Radiolab',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
+   {t:'card',img:'img/amphorae.jpg',at:[67,993,157],src:'Radiolab Podcasts | WNYC Studios',title:"Stayin' Alive – Transcript",desc:'A look at four unconventional ways to stay alive.',href:'https://radiolab.org/podcast/91908-stayin-alive/transcript'},
+   {t:'doc',img:'img/archaeo1.jpg',at:[231,993,133],cap:'Archaeoacoustics – pipe dream or possibility? Christer Hamp',href:'http://www.christerhamp.se/phono/archaeo/archaeo.html'},
+   {t:'doc',img:'img/archaeo2.jpg',at:[377,993,147],cap:'Acoustic Recordings from Antiquity, Richard G. Woodbridge III (IEEE, 1969)',href:'https://doi.org/10.1109/proc.1969.7314'},
+   {t:'video',img:'img/img2103.jpg',at:[223,1188,220],cap:'IMG 2103 · YouTube',badge:'YouTube',href:'https://www.youtube.com/watch?v=CkM0JYywjds'},
+   {t:'photo',img:'img/boards.jpg',at:[444,1142,220],cap:'לוחות עם רכיבים'},
+   {t:'card',img:'img/suzuki.jpg',at:[868,745,157],src:'designboom',title:'Yuri Suzuki turns amusement park rides into acoustic sculptures',desc:'Onomatopia.',href:'https://www.designboom.com/art/yuri-suzuki-amusement-park-rides-acoustic-sculptures-onomatopia/'},
+   {t:'photo',img:'img/ferris.jpg',at:[1043,746,156],cap:'Yuri Suzuki, Onomatopia',cls:'sm'},
+   {t:'photo',img:'img/toys_a.jpg',at:[1321,817,298],cap:'jaeyeop_kim_ · Instagram',href:'https://www.instagram.com/jaeyeop_kim_'},
+   {t:'video',img:'img/toys_b.jpg',at:[1398,1103,143],cap:'jaeyeop_kim_ · Instagram',badge:'וידאו',cls:'sm',href:'https://www.instagram.com/jaeyeop_kim_'},
+   {t:'photo',img:'img/loops.jpg',at:[758,92,262],cap:'yue.cho: כלים לבועות סבון',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/spoons.jpg',at:[758,276,262],cap:'yue.cho: רצף תנועה של בועה',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/workshop.jpg',at:[1037,92,262],cap:'yue.cho: Workshop',cls:'sm',href:'https://www.instagram.com/yue.cho/'},
+   {t:'card',key:'insta',at:[326,125,220,264],src:'Instagram',title:'פוסט באינסטגרם',href:'https://www.instagram.com/p/C8e31fGyQnL/'},
+   {t:'card',key:'yuecho',at:[583,93,157,236],src:'Instagram',title:'yue.cho',href:'https://www.instagram.com/yue.cho/'},
+   {t:'photo',img:'img/toys_b.jpg',at:[1236,1102,148],cap:'jaeyeop_kim_ · Instagram',href:'https://www.instagram.com/jaeyeop_kim_'}]},
  {id:'analog',label:'אנלוגיטלי',x:310,y:450,play:'yellow',items:[
    {t:'video',img:'img/analog1.jpg',cap:'וידאו: מקרן בחלל חשוך',badge:'וידאו',cls:'sm'},
    {t:'video',img:'img/analog2.jpg',cap:'וידאו: חלל תת-קרקעי',badge:'וידאו',cls:'sm'},
@@ -255,35 +271,25 @@ const CLUSTERS = [
    {t:'card',img:'img/lk_podcast.jpg',src:'MIT Media Lab',title:'Project Overview ‹ Lifelong Kindergarten',desc:'Join MIT Professor Mitchel Resnick to explore new technologies, activities and strategies for creative learning.',href:'https://www.media.mit.edu/projects/lifelong-kindergarten-podcast/overview/'},
    {t:'card',img:'img/doodle.jpg',src:'Lukori',title:'Doodle Animator',href:'https://lukori.github.io/emotionizer/'}]},
  // Added from Miro 2026-12-16. No playfulness colour on the board yet, so play:'none' (white floor dot) until one is set.
- {id:'friction',label:'FRICTION · the tools that make us · כשיש לך פטיש ביד everything is a nail',lat:true,pink:true,w:1443,h:880,x:-480,y:1590,play:'none',z:549,
+ {id:'friction',label:'Learning by Using · FRICTION · the tools that make us · כשיש לך פטיש ביד everything is a nail',lat:true,pink:true,w:1443,h:960,x:-480,y:1590,play:'none',z:549,
   // laid out by hand as on the Miro board: [left, top, width] (stickies also height, font size)
-  stickyAt:[[460,264,98,98,18],[568,264,96,98,18],[430,536,104,84,14]],items:[
-   {t:'photo',img:'img/bodies1.jpg',at:[459,0,150],cap:'Alta, the single speed city bike',cls:'sm'},
-   {t:'photo',img:'img/bodies2.jpg',at:[621,0,150],cap:'Alta, the single speed city bike (2)',cls:'sm'},
-   {t:'photo',img:'img/norman.jpg',at:[676,292,129],cap:'Things That Make Us Smart, Donald A. Norman',cls:'sm',href:'https://jnd.org/books/things-that-make-us-smart-defending-human-attributes-in-the-age-of-the-machine/'},
-   {t:'card',key:'nudge',at:[456,390,156],src:'The Decision Lab',title:'Nudge Theory',desc:'Small changes to the environment that steer how people decide.',href:'https://thedecisionlab.com/reference-guide/psychology/nudge-theory'},
-   {t:'card',img:'img/biorxiv.jpg',at:[0,590,158],src:'bioRxiv',title:'Landmark-Based Navigation Instructions Improve Incidental Spatial Knowledge Acquisition',desc:'Wunderlich & Gramann. Navigation aids, and what we stop noticing.',href:'https://www.biorxiv.org/content/10.1101/789529v3.full'},
-   {t:'doc',img:'img/designfrictions.jpg',at:[239,81,181],cap:'Design Frictions for Mindful Interactions (Cox et al., CHI 2016)',href:'https://eprints.whiterose.ac.uk/id/eprint/130554/'},
-   {t:'doc',img:'img/doc_friction.jpg',at:[831,41,294],cap:'The Tools That Make Us / FRICTION',href:'https://lukori.github.io/territories/docs/friction.pdf'},
-   {t:'doc',img:'img/doc_terms.jpg',at:[1150,41,292],cap:'מושגי יסוד',href:'https://lukori.github.io/territories/docs/terms.pdf'},
-   {t:'photo',img:'img/arrival.jpg',at:[212,368,208],cap:'Arrival, Denis Villeneuve',cls:'sm'},
-   {t:'card',img:'img/mitcover.jpg',at:[539,536,156],src:'Design Issues · MIT Press',title:'Learning by Using: Potentials of Learning Experience',desc:'Bendl & Held.',href:'https://direct.mit.edu/desi/article/42/2/15/137597/Learning-by-Using-Potentials-of-Learning'},
-   {t:'photo',img:'img/book_he.jpg',at:[442,688,78],cap:'מבחר הסיפורת הבדיונית, בעריכת רוברט סילברברג',cls:'tall'},
-   {t:'fun',key:'poem',at:[218,690,212],he:true,text:"בְּעֵת בַּשָׁק, וּשְׁלֵי פַחְזָר\nבְּאַפְסֵי-חַק סַבְסוּ, מַקְדוּ:\nאוֹ אָז חִלְכֵּן הָיָה נִמְזָר\nוּמְתֵי-עֲרָן כִּרְדוּ."}]},
- {id:'funlang',label:'שפה של כיף',w:780,x:2080,y:560,play:'none',items:[
-   {t:'card',img:'img/suzuki.jpg',src:'designboom',title:'Yuri Suzuki turns amusement park rides into acoustic sculptures',desc:'Onomatopia.',href:'https://www.designboom.com/art/yuri-suzuki-amusement-park-rides-acoustic-sculptures-onomatopia/'},
-   {t:'photo',img:'img/ferris.jpg',cap:'Yuri Suzuki, Onomatopia',cls:'sm'},
-   {t:'photo',img:'img/toys_a.jpg',cap:'jaeyeop_kim_ · Instagram',href:'https://www.instagram.com/jaeyeop_kim_'},
-   {t:'video',img:'img/toys_b.jpg',cap:'jaeyeop_kim_ · Instagram',badge:'וידאו',cls:'sm',href:'https://www.instagram.com/jaeyeop_kim_'},
-   {t:'photo',img:'img/loops.jpg',cap:'yue.cho: כלים לבועות סבון',href:'https://www.instagram.com/yue.cho/'},
-   {t:'photo',img:'img/spoons.jpg',cap:'yue.cho: רצף תנועה של בועה',href:'https://www.instagram.com/yue.cho/'},
-   {t:'photo',img:'img/workshop.jpg',cap:'yue.cho: Workshop',cls:'sm',href:'https://www.instagram.com/yue.cho/'}]},
+  stickyAt:[[795,0,170,66,20,'y'],[460,344,98,98,18],[568,344,96,98,18],[430,616,104,84,14]],keys:[3,0,1,2],items:[
+   {t:'photo',img:'img/bodies1.jpg',at:[459,80,150],cap:'Alta, the single speed city bike',cls:'sm'},
+   {t:'photo',img:'img/bodies2.jpg',at:[621,80,150],cap:'Alta, the single speed city bike (2)',cls:'sm'},
+   {t:'photo',img:'img/norman.jpg',at:[676,372,129],cap:'Things That Make Us Smart, Donald A. Norman',cls:'sm',href:'https://jnd.org/books/things-that-make-us-smart-defending-human-attributes-in-the-age-of-the-machine/'},
+   {t:'card',key:'nudge',at:[456,470,156],src:'The Decision Lab',title:'Nudge Theory',desc:'Small changes to the environment that steer how people decide.',href:'https://thedecisionlab.com/reference-guide/psychology/nudge-theory'},
+   {t:'card',img:'img/biorxiv.jpg',at:[0,670,158],src:'bioRxiv',title:'Landmark-Based Navigation Instructions Improve Incidental Spatial Knowledge Acquisition',desc:'Wunderlich & Gramann. Navigation aids, and what we stop noticing.',href:'https://www.biorxiv.org/content/10.1101/789529v3.full'},
+   {t:'doc',img:'img/designfrictions.jpg',at:[239,161,181],cap:'Design Frictions for Mindful Interactions (Cox et al., CHI 2016)',href:'https://eprints.whiterose.ac.uk/id/eprint/130554/'},
+   {t:'doc',img:'img/doc_friction.jpg',at:[831,121,294],cap:'The Tools That Make Us / FRICTION',href:'https://lukori.github.io/territories/docs/friction.pdf'},
+   {t:'doc',img:'img/doc_terms.jpg',at:[1150,121,292],cap:'מושגי יסוד',href:'https://lukori.github.io/territories/docs/terms.pdf'},
+   {t:'photo',img:'img/arrival.jpg',at:[212,448,208],cap:'Arrival, Denis Villeneuve',cls:'sm'},
+   {t:'card',img:'img/mitcover.jpg',at:[539,616,156],src:'Design Issues · MIT Press',title:'Learning by Using: Potentials of Learning Experience',desc:'Bendl & Held.',href:'https://direct.mit.edu/desi/article/42/2/15/137597/Learning-by-Using-Potentials-of-Learning'},
+   {t:'photo',img:'img/book_he.jpg',at:[442,768,78],cap:'מבחר הסיפורת הבדיונית, בעריכת רוברט סילברברג',cls:'tall'},
+   {t:'fun',key:'poem',at:[218,770,212],he:true,text:"בְּעֵת בַּשָׁק, וּשְׁלֵי פַחְזָר\nבְּאַפְסֵי-חַק סַבְסוּ, מַקְדוּ:\nאוֹ אָז חִלְכֵּן הָיָה נִמְזָר\nוּמְתֵי-עֲרָן כִּרְדוּ."}]},
  {id:'connect',label:'מוצרים שמקשרים בין אנשים',x:900,y:-560,play:'none',items:[
    {t:'card',img:'img/sher.jpg',src:'designboom',title:"Daniel Sher's objects strengthen long distance relationships",desc:"Saying Things That Can't Be Said.",href:'https://www.designboom.com/design/daniel-sher-saying-things-that-cant-be-said-08-19-2014/'},
    {t:'photo',img:'img/yprint.jpg',cap:'רמזור: הולך רגל עם כלי ביד'}]},
  {id:'teach',label:'כלים שמלמדים אותך.\nתקשורת אחרת עם AI',w:240,x:-1230,y:20,play:'none',items:[]},
- {id:'shahar',label:'רפרנס לשחר',pink:true,w:260,x:1240,y:1560,play:'none',items:[
-   {t:'card',key:'insta',src:'Instagram',title:'פוסט באינסטגרם',href:'https://www.instagram.com/p/C8e31fGyQnL/'}]},
 ];
 
 const world=document.getElementById('world'), stage=document.getElementById('stage');
@@ -310,7 +316,7 @@ function itemHTML(it,cid){
   const link=it.href?` href="${esc(it.href)}" target="_blank" rel="noopener"`:'';
   if(it.t==='fun') return `<div class="fun${it.he?' he':''}"${dk} dir="${it.he?'rtl':'ltr'}">${esc(it.text)}</div>`;
   if(it.t==='card'){
-    return `<a class="item card"${link}${dk} data-img="${esc(it.img||'')}" data-cap="${esc(it.title)}" data-href="${esc(it.href||'')}" tabindex="0">
+    return `<a class="item card${it.at&&it.at[3]?' blank':''}"${link}${dk} data-img="${esc(it.img||'')}" data-cap="${esc(it.title)}" data-href="${esc(it.href||'')}" tabindex="0">
       ${it.img?`<img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">`:''}
       <div class="meta"><div class="src"><i></i>${esc(it.src)}</div><h3>${esc(it.title)}</h3>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div></a>`;
   }
@@ -319,6 +325,7 @@ function itemHTML(it,cid){
   return `<div class="item ${cls}"${style}${dk} role="button" tabindex="0" data-img="${esc(it.img)}" data-cap="${esc(it.cap)}" data-href="${esc(it.href||'')}" data-video="${it.t==='video'?1:''}">
     <img src="${esc(it.img)}" alt="${esc(it.cap)}" loading="lazy">${it.badge?`<span class="badge">${esc(it.badge)}</span>`:''}</div>`;
 }
+const linesHTML=c=>c.lines?`<svg class="lines" width="${c.w}" height="${c.h}" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>${c.lines.map(l=>`<polyline points="${l.replace('>','')}"${l[0]==='>'?' marker-end="url(#ah)"':''}/>`).join('')}</svg>`:'';
 const nearRing=z=>Object.values(PLAY).reduce((a,b)=>Math.abs(b.z-z)<Math.abs(a.z-z)?b:a).c;
 const clusters=new Map();
 CLUSTERS.forEach(c=>{
@@ -330,8 +337,8 @@ CLUSTERS.forEach(c=>{
   const st=place(el('div','p'),X,Y,0);st.innerHTML=`<div class="stem" style="height:${p.z}px"></div>`;world.append(st);
   const b=el('div','p bb cl');b.style.cssText+=`--x:${X}px;--y:${Y}px;--z:${p.z}px`;
   clusters.set(c.id,{id:c.id,z:p.z,z0:p.z,unset:p===UNSET,b,foot:ft.firstChild,stem:st.firstChild});
-  const stickies=c.label.split(' · ').map((s,i)=>pin(`<div class="sticky${c.lat&&!/[א-ת]/.test(s)?' lat':''}" dir="auto" data-key="${c.id}-${i}" data-cluster="${c.id}" data-orig="${esc(s)}">${esc(s)}</div>`,c.stickyAt&&c.stickyAt[i])).join('');
-  b.innerHTML=`<div class="inner"><div class="cluster${c.pink?' pink':''}" data-id="${c.id}" dir="rtl"${c.w?` style="width:${c.w}px${c.h?`;height:${c.h}px`:''}"`:''}>${stickies}${c.items.map(it=>pin(itemHTML(it,c.id),it.at)).join('')}</div></div>`;
+  const stickies=c.label.split(' · ').map((s,i)=>pin(`<div class="sticky${c.lat&&!/[א-ת]/.test(s)?' lat':''}${c.stickyAt&&c.stickyAt[i][5]?' '+c.stickyAt[i][5]:''}" dir="auto" data-key="${c.id}-${c.keys?c.keys[i]:i}" data-cluster="${c.id}" data-orig="${esc(s)}">${esc(s)}</div>`,c.stickyAt&&c.stickyAt[i])).join('');
+  b.innerHTML=`<div class="inner"><div class="cluster${c.pink?' pink':''}" data-id="${c.id}" dir="rtl"${c.w?` style="width:${c.w}px${c.h?`;height:${c.h}px`:''}"`:''}>${linesHTML(c)}${stickies}${c.items.map(it=>pin(itemHTML(it,c.id),it.at)).join('')}</div></div>`;
   world.append(b);
   const j=el('button');j.dataset.cluster=c.id;j.textContent=c.label.replace(/\s+/g,' ');j.onclick=()=>c.h?go({cx:X,cy:Y-c.h*.675,cz:clusters.get(c.id).z,s:Math.min(.85,stage.clientWidth*.66/(c.w*1.35),stage.clientHeight*.8/(c.h*1.35))}):flyTo(X,Y,clusters.get(c.id).z);jump.append(j);
 });

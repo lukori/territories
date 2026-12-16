@@ -18,6 +18,11 @@ Live: https://lukori.github.io/territories/
 
 Edits, notes and heights are saved in the artifact's database on claude.ai. On GitHub Pages they stay in each visitor's browser.
 
+## Territories laid out by hand
+FRICTION and שכבות copy the Miro layout: every item has `at:[left, top, width]`, stickies use `stickyAt`, and `lines` draws the board's connectors. שכבות also holds "שפה של כיף" and "רפרנס לשחר", all at one height (orange, 380).
+
+The floor is painted at a third of its size and scaled up. At full size it used so much memory that browsers dropped pictures in the 3D view.
+
 ## Unrated clusters
 Clusters with `play:'none'` have no playfulness dot on the Miro board yet. They float at z 200 (`UNSET`) with a white floor dot. Give one a colour by changing it to `red`, `orange` or `yellow`.
 

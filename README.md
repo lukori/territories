@@ -26,4 +26,4 @@ Clusters with `play:'none'` have no playfulness dot on the Miro board yet. They 
 - The "משחקי ↑" label sits at z=1800 and the pole is 1780 tall. The label is outlined, at the same size as the axis labels.
 - Axis labels lie flat in the 2D view. They stand up, perpendicular to the floor and facing the camera, when the pitch is over 35° or the yaw is over 50°.
 
-The first images were cropped from screenshots of the Miro board. Those added on 2026-12-16 come from the original files, scaled to 700px wide. The two draft PDFs are small thumbnails only, and no PDF is stored here.
+The first images were cropped from screenshots of the Miro board. Those added on 2026-12-16 come from the original files, scaled to 700px wide. `docs/` holds the two research PDFs written for this project. Other people's papers and books are linked to their official pages, not stored here.

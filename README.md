@@ -21,6 +21,8 @@ Edits, notes and heights are saved in the artifact's database on claude.ai. On G
 ## Unrated clusters
 Clusters with `play:'none'` have no playfulness dot on the Miro board yet. They float at z 200 (`UNSET`) with a white floor dot. Give one a colour by changing it to `red`, `orange` or `yellow`.
 
+A `z` on a cluster is a height set by hand with the height tool, and it wins over the colour. FRICTION has `z:549`.
+
 ## Tuned values (in `index.html`)
 - Cluster heights (`PLAY`): yellow 70, orange 380, red 700. Before these were 120 / 330 / 560.
 - The "משחקי ↑" label sits at z=1800 and the pole is 1780 tall. The label is outlined, at the same size as the axis labels.

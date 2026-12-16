@@ -255,7 +255,7 @@ const CLUSTERS = [
    {t:'card',img:'img/lk_podcast.jpg',src:'MIT Media Lab',title:'Project Overview ‹ Lifelong Kindergarten',desc:'Join MIT Professor Mitchel Resnick to explore new technologies, activities and strategies for creative learning.',href:'https://www.media.mit.edu/projects/lifelong-kindergarten-podcast/overview/'},
    {t:'card',img:'img/doodle.jpg',src:'Lukori',title:'Doodle Animator',href:'https://lukori.github.io/emotionizer/'}]},
  // Added from Miro 2026-12-16. No playfulness colour on the board yet, so play:'none' (white floor dot) until one is set.
- {id:'friction',label:'FRICTION · the tools that make us · כשיש לך פטיש ביד everything is a nail',lat:true,pink:true,w:1443,h:880,x:-480,y:1590,play:'none',
+ {id:'friction',label:'FRICTION · the tools that make us · כשיש לך פטיש ביד everything is a nail',lat:true,pink:true,w:1443,h:880,x:-480,y:1590,play:'none',z:549,
   // laid out by hand as on the Miro board: [left, top, width] (stickies also height, font size)
   stickyAt:[[460,264,98,98,18],[568,264,96,98,18],[430,536,104,84,14]],items:[
    {t:'photo',img:'img/bodies1.jpg',at:[459,0,150],cap:'Alta, the single speed city bike',cls:'sm'},
@@ -319,9 +319,12 @@ function itemHTML(it,cid){
   return `<div class="item ${cls}"${style}${dk} role="button" tabindex="0" data-img="${esc(it.img)}" data-cap="${esc(it.cap)}" data-href="${esc(it.href||'')}" data-video="${it.t==='video'?1:''}">
     <img src="${esc(it.img)}" alt="${esc(it.cap)}" loading="lazy">${it.badge?`<span class="badge">${esc(it.badge)}</span>`:''}</div>`;
 }
+const nearRing=z=>Object.values(PLAY).reduce((a,b)=>Math.abs(b.z-z)<Math.abs(a.z-z)?b:a).c;
 const clusters=new Map();
 CLUSTERS.forEach(c=>{
-  const p=PLAY[c.play]||UNSET, X=c.x, Y=-c.y;
+  // z: a height set by hand with the ↕ tool; otherwise the colour decides. The dot takes the nearest ring's colour.
+  const base=PLAY[c.play]||UNSET, X=c.x, Y=-c.y;
+  const p=c.z==null?base:{z:c.z,c:nearRing(c.z)};
   const sh=place(el('div','p'),X,Y,0.5);sh.innerHTML='<div class="shadow"></div>';world.append(sh);
   const ft=place(el('div','p'),X,Y,1);ft.innerHTML=`<div class="foot" style="background:${p.c}"></div>`;world.append(ft);
   const st=place(el('div','p'),X,Y,0);st.innerHTML=`<div class="stem" style="height:${p.z}px"></div>`;world.append(st);
@@ -578,7 +581,7 @@ function getHeight(p){
 function paintCluster(C){
   C.b.style.setProperty('--z',C.z+'px');C.stem.style.height=C.z+'px';
   // the floor dot takes the colour of the nearest ring on the pole
-  C.foot.style.background=C.unset&&C.z===C.z0?UNSET.c:Object.values(PLAY).reduce((a,b)=>Math.abs(b.z-C.z)<Math.abs(a.z-C.z)?b:a).c;
+  C.foot.style.background=C.unset&&C.z===C.z0?UNSET.c:nearRing(C.z);
 }
 function setHeight(p,z){
   z=clamp(z,0,ZMAX);
